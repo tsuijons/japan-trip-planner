@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日本團友想去清單・互動地圖與投票板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --card-border: #eef2f6;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --link: #2563eb;
+      --chart-1: #ef4444;
+      --chart-2: #0ea5e9;
+      --chart-3: #8b5cf6;
+      --chart-4: #10b981;
+      --chart-5: #f59e0b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f172a;
+        --card: #1e293b;
+        --border: #334155;
+        --card-border: #293548;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --link: #60a5fa;
+        --chart-1: #f87171;
+        --chart-2: #38bdf8;
+        --chart-3: #a78bfa;
+        --chart-4: #34d399;
+        --chart-5: #fbbf24;
+      }
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="space-y-1 min-w-0">
+        <div class="text-lg sm:text-xl tracking-tight text-[var(--foreground)]">
+          【日本團友想去清單・地圖與投票板】
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          已整理 22 條分享連結：點地圖圖釘或下方卡片可睇詳情、投票「想去 / 必去」，再一鍵複製 WhatsApp 接龍清單俾團友投票。
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="toggleAddFormBtn" class="px-3 py-2 rounded-lg text-xs sm:text-sm border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:opacity-80 transition cursor-pointer">
+          ＋ 新增地點
+        </button>
+        <button id="copyPollBtn" class="px-3 py-2 rounded-lg text-xs sm:text-sm bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+          複製 WhatsApp 投票清單
+        </button>
+        <button id="resetVotesBtn" class="px-3 py-2 rounded-lg text-xs sm:text-sm border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition cursor-pointer">
+          重設投票
+        </button>
+      </div>
+    </header>
+
+    <!-- Add New Spot Form (Collapsible) -->
+    <section id="addSpotSection" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="text-sm text-[var(--foreground)]">【新增想去地點 / 餐廳 / 活動】</div>
+        <button id="closeAddFormBtn" class="text-xs text-[var(--muted-foreground)] hover:opacity-80 cursor-pointer">收起</button>
+      </div>
+      <form id="addSpotForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm">
+        <div class="space-y-1">
+          <label class="text-xs text-[var(--muted-foreground)]">名稱 *</label>
+          <input id="newTitle" type="text" required placeholder="例如：渋谷挽肉と米" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs text-[var(--muted-foreground)]">地區</label>
+          <select id="newRegion" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+            <option value="tokyo">東京・近郊</option>
+            <option value="nagano">長野白馬</option>
+            <option value="kansai">大阪・名古屋</option>
+            <option value="fukuoka">福岡九州</option>
+            <option value="gear">雪具・穿搭・超商</option>
+            <option value="other">其他 / 待查</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs text-[var(--muted-foreground)]">類別</label>
+          <select id="newCategory" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+            <option value="food">美食</option>
+            <option value="spot">景點・逛街</option>
+            <option value="ski">滑雪・雪具</option>
+            <option value="stay">住宿・攻略</option>
+            <option value="other">待確認 / 其他</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs text-[var(--muted-foreground)]">位置 / 車站</label>
+          <input id="newArea" type="text" placeholder="例如：澀谷站步行 5 分鐘" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs text-[var(--muted-foreground)]">IG / FB / Google Maps 連結</label>
+          <input id="newUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs text-[var(--muted-foreground)]">簡介 / 備註</label>
+          <input id="newSummary" type="text" placeholder="例如：要朝早排隊攞籌" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+        </div>
+        <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-2 pt-1">
+          <button type="submit" class="px-4 py-2 rounded-lg text-xs sm:text-sm bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+            加入清單並標記在地圖
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-lg text-xs sm:text-sm bg-[var(--primary)] text-[var(--primary-foreground)] shadow-lg"></div>
+
+    <!-- Region Filter + Quick Stats -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div id="regionTabs" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1"></div>
+      <div id="statsSummary" class="text-xs text-[var(--muted-foreground)] shrink-0"></div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Interactive Map Card -->
+      <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-sm text-[var(--foreground)]">【互動地圖】</div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <button id="mapModeJapan" class="px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer">全日本</button>
+            <button id="mapModeTokyo" class="px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer">東京放大</button>
+          </div>
+        </div>
+
+        <div class="relative w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] overflow-hidden">
+          <svg id="mapSvg" viewBox="0 0 640 420" class="w-full h-auto block select-none"></svg>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-1)"></span>美食
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-2)"></span>景點・逛街
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-3)"></span>滑雪・雪具
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-4)"></span>住宿・攻略
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-5)"></span>待確認 / 非日本
+          </span>
+        </div>
+      </section>
+
+      <!-- Right Column -->
+      <aside class="lg:col-span-5 space-y-4 min-w-0">
+        <div id="detailPanel" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="text-sm text-[var(--muted-foreground)]">點選地圖圖釘或下方任何一張卡片查看詳情</div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-sm text-[var(--foreground)]">【團友投票排行榜】</div>
+            <span id="shortlistCount" class="text-xs text-[var(--muted-foreground)]"></span>
+          </div>
+          <div id="leaderboard" class="space-y-2 text-xs sm:text-sm"></div>
+          <div class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] space-y-1">
+            <div>【點樣同團友一齊 Co-operate？】</div>
+            <div>1. 喺度用「想去 +1」篩走唔啱嘅地方（例如非日本或雪具參考）。</div>
+            <div>2. 撳右上角「複製 WhatsApp 投票清單」，貼入群組俾大家接龍回覆編號。</div>
+            <div>3. 決定好去邊個城市後，再按地區排每日行程路線。</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Cards List -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-sm text-[var(--foreground)]">【全部地點與參考項目】</div>
+        <div class="flex items-center gap-2 text-xs">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]">
+            <input id="onlyVotedToggle" type="checkbox" class="accent-[var(--primary)]" />
+            只睇已投票項目
+          </label>
+        </div>
+      </div>
+      <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+  </div>
+
+  <script>
+    const SPOTS = [
+      {
+        id: "age3",
+        title: "Age.3 GINZA 油炸三明治",
+        region: "tokyo",
+        regionLabel: "東京",
+        category: "food",
+        categoryLabel: "美食",
+        area: "銀座一丁目（外帶・周一公休）",
+        summary: "上次想食但未安排到！現點現炸三明治，11:00-19:00 營業，無內用座位，多數買去附近京橋公園食。",
+        source: "Google Maps",
+        url: "https://www.google.com/maps/place/%E6%B2%B9%E7%82%B8%E4%B8%89%E6%98%8E%E6%B2%BB%E5%B0%88%E8%B3%A3%E5%BA%97+Age.3/@35.6727584,139.7712945,17z",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Age.3+GINZA+Tokyo",
+        japanXY: [445, 250],
+        tokyoXY: [375, 255],
+        defaultVote: 2
+      },
+      {
+        id: "kanimatsuri",
+        title: "築地かに祭り（三大蟹放題）",
+        region: "tokyo",
+        regionLabel: "東京",
+        category: "food",
+        categoryLabel: "美食",
+        area: "築地（10:00-21:00）",
+        summary: "三大蟹放題 ¥15,000/人（約台幣 $3,000），分享者指肉質唔錯唔會太鹹，特別推薦炸帝王蟹。",
+        source: "IG @potato_liu",
+        url: "https://www.instagram.com/reel/DVV-agMklbE/?igsh=a3h2ODVxMnJramVj",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Kanimatsuri+Crab+Restaurant+Tsukiji+Tokyo",
+        japanXY: [448, 254],
+        tokyoXY: [395, 278],
+        defaultVote: 0
+      },
+      {
+        id: "miko",
+        title: "みこ市場（新橋平價海鮮居酒屋）",
+        region: "tokyo",
+        regionLabel: "東京",
+        category: "food",
+        categoryLabel: "美食",
+        area: "新橋站步行 3 分鐘",
+        summary: "推薦 ¥2,500 炙燒海鮮丼（多海膽、三文魚籽），點飲品可加 ¥500 換購刺身拼盤，午市亦有定食。",
+        source: "IG @like.japan",
+        url: "https://www.instagram.com/reel/DcILIQPBSSf/?igsh=bHAxNG05anV6dXdh",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=%E3%81%BF%E3%81%93%E5%B8%82%E5%A0%B4+%E6%96%B0%E6%A9%8B",
+        japanXY: [442, 256],
+        tokyoXY: [345, 285],
+        defaultVote: 0
+      },
+      {
+        id: "susabiyu",
+        title: "すし酒場 すさび湯 新宿東口店",
+        region: "tokyo",
+        regionLabel: "東京",
+        category: "food",
+        categoryLabel: "美食",
+        area: "新宿站東口步行 3 分鐘（24H）",
+        summary: "24 小時營業壽司居酒屋，壽司 ¥150 起、70+ 飲品全品 ¥170，有分店限定關西高湯烏冬（#PR）。",
+        source: "IG @yoidore_gourmet",
+        url: "https://www.instagram.com/reel/DYYgGA1yARd/?igsh=cWN0MHlhOXh2dDVx",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=%E3%81%99%E3%81%97%E9%85%92%E5%A0%B4+%E3%81%99%E3%81%95%E3%81%B3%E6%B9%AF+%E6%96%B0%E5%AE%BF%E6%9D%B1%E5%8F%A3%E5%BA%97",
+        japanXY: [435, 246],
+        tokyoXY: [215, 215],
+        defaultVote: 0
+      },
+      {
+        id: "fukutaro",
+        title: "烏龍麵蕎麥麵店 福太郎",
+        region: "tokyo",
+        regionLabel: "東京",
+        category: "food",
+        categoryLabel: "美食",
+        area: "江東區大島",
+        summary: "5 秒極速出餐 ¥400 蕎麥麵/烏冬，推薦巨大天婦羅蕎麥麵、魷魚鬚天婦羅（ゲソ天）及紅薑天婦羅。",
+        source: "IG @i_am_matthew_tv",
+        url: "https://www.instagram.com/reel/DbCoohku0uT/?igsh=enJtZDNxYzl6OWV0",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=%E7%A6%8F%E5%A4%AA%E9%83%8E+%E6%B1%9F%E6%9D%B1%E5%8C%BA%E5%A4%A7%E5%B3%B6+6-9-15",
+        japanXY: [456, 246],
+        tokyoXY: [505, 225],
+        defaultVote: 0
+      },
+      {
+        id: "solo_sukiyaki",
+        title: "東京一人黑毛和牛壽喜燒（店名待查）",
+        region: "tokyo",
+        regionLabel: "東京",
+        category: "food",
+        categoryLabel: "美食",
+        area: "東京（店家資料在 IG 留言區）",
+        summary: "主打約台幣 400 元一人食黑毛和牛壽喜燒，需用手機 IG App 打開原帖留言區睇返確實店名。",
+        source: "IG @kaohsiung_food",
+        url: "https://www.instagram.com/reel/DXjLALHk3KU/?igsh=cXc3MHdkeDZiajht",
+        mapUrl: "https://www.instagram.com/reel/DXjLALHk3KU/?igsh=cXc3MHdkeDZiajht",
+        japanXY: [439, 242],
+        tokyoXY: [275, 195],
+        defaultVote: 0
+      },
+      {
+        id: "uniqlo_asakusa",
+        title: "Uniqlo 東京淺草店 限定刺繡",
+        region: "tokyo",
+        regionLabel: "東京",
+        category: "spot",
+        categoryLabel: "景點・逛街",
+        area: "淺草",
+        summary: "可整淺草 / 雷門等限定刺繡圖案，朝早 10 點拎去整當晚 8 點可取。",
+        source: "IG @traveler_evita",
+        url: "https://www.instagram.com/reel/DTKlkYfERz8/?igsh=bmdra2VpYmE1ZnN4",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=UNIQLO+Asakusa+Tokyo",
+        japanXY: [452, 239],
+        tokyoXY: [435, 145],
+        defaultVote: 0
+      },
+      {
+        id: "ghibli_town",
+        title: "三鷹・吉祥寺「吉卜力小鎮」一日遊",
+        region: "tokyo",
+        regionLabel: "東京",
+        category: "spot",
+        categoryLabel: "景點・逛街",
+        area: "三鷹・吉祥寺（新宿出發約 20 分鐘）",
+        summary: "串連吉卜力美術館（每月 10 號搶飛 ¥1,000）、Corn-Barley 主題餐廳、Petit Mura 貓咪村、白鬚龍貓泡芙。",
+        source: "IG @chislsk",
+        url: "https://www.instagram.com/reel/DbaO_FnSK82/?igsh=MTZwbmMzcmF4cGxwdA==",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Ghibli+Museum+Mitaka+Tokyo",
+        japanXY: [425, 246],
+        tokyoXY: [95, 220],
+        defaultVote: 0
+      },
+      {
+        id: "ochanomizu_ski",
+        title: "御茶之水・小川町雪具街（2 條片）",
+        region: "tokyo",
+        regionLabel: "東京",
+        category: "ski",
+        categoryLabel: "滑雪・雪具",
+        area: "神田・御茶之水・小川町站 B5 出口",
+        summary: "10–20 間雪具專門店折扣大（滑雪板、雪靴、雪服、護具），建議預留 2 小時；其中一條提及營友有折。",
+        source: "IG @hokkaidojerry / @japan_snow_lover",
+        url: "https://www.instagram.com/reel/DgZhxqTkmnb/?bqrl=MTg4ZjM1OWJ1MnB4Mg==",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Ogawamachi+Station+Exit+B5+Tokyo",
+        japanXY: [445, 244],
+        tokyoXY: [345, 195],
+        defaultVote: 0
+      },
+      {
+        id: "hakuba",
+        title: "白馬 Hakuba Valley 四大雪場攻略",
+        region: "nagano",
+        regionLabel: "長野白馬",
+        category: "ski",
+        categoryLabel: "滑雪・雪具",
+        area: "長野縣白馬村",
+        summary: "栂池高原（新手 50% 初級道）、岩岳（山頂 Cafe 打卡）、五龍+47（一票兩場+夜滑至 21:30）、八方尾根（8km 進階）。",
+        source: "FB JAPOWpro粉雪戶外運動",
+        url: "https://www.facebook.com/share/r/1Epwn2GUJq/?mibextid=wwXIfr",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Hakuba+Valley+Nagano",
+        japanXY: [392, 215],
+        tokyoXY: null,
+        defaultVote: 0
+      },
+      {
+        id: "workman",
+        title: "WORKMAN 平價滑雪配件與保暖層（2 條片）",
+        region: "gear",
+        regionLabel: "裝備攻略",
+        category: "ski",
+        categoryLabel: "滑雪・雪具",
+        area: "全日本門市（影片標註藏王 / 琵琶湖）",
+        summary: "推介 X-Shelter 背心、保暖內搭連身衣等平價滑雪人身部品，熱門款易斷貨要早啲去買。",
+        source: "IG @lacogood / @riku.snowboard",
+        url: "https://www.instagram.com/reel/Dg1-2ucqKgr/?avpt=MWlzbjdqOTRoMWRwNA==",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=WORKMAN+Tokyo",
+        japanXY: [465, 175],
+        tokyoXY: null,
+        defaultVote: 0
+      },
+      {
+        id: "tnf_uniqlo",
+        title: "The North Face × Uniqlo 內膽拉鍊拼接",
+        region: "gear",
+        regionLabel: "裝備攻略",
+        category: "ski",
+        categoryLabel: "滑雪・雪具",
+        area: "購物 / 穿搭攻略",
+        summary: "示範 TNF Mountain Light Jacket (NPW62550) 拼接 Uniqlo 搖粒絨/Pufftech 背心，需留意 YKK 5VS 拉鍊先啱扣。",
+        source: "IG @raizo0612",
+        url: "https://www.instagram.com/reel/DTXdNmYD1mq/?igsh=bGg1Z2d4cDJvempo",
+        mapUrl: "https://www.instagram.com/reel/DTXdNmYD1mq/?igsh=bGg1Z2d4cDJvempo",
+        japanXY: [472, 260],
+        tokyoXY: null,
+        defaultVote: 0
+      },
+      {
+        id: "borderline",
+        title: "Borderline Outdoor 男裝 Snowboard 雪靴",
+        region: "gear",
+        regionLabel: "裝備攻略",
+        category: "ski",
+        categoryLabel: "滑雪・雪具",
+        area: "加拿大網店參考（borderlinestore.ca）",
+        summary: "列出 Nobaday、Northwave Drake、Vamei 等 13 款男裝雪靴（CAD $209.99 起），供參考型號同價位。",
+        source: "Borderline Outdoor",
+        url: "https://borderlinestore.ca/collections/mens-snowboard-boots",
+        mapUrl: "https://borderlinestore.ca/collections/mens-snowboard-boots",
+        japanXY: [498, 285],
+        tokyoXY: null,
+        defaultVote: 0
+      },
+      {
+        id: "go_fukuoka",
+        title: "「Go! Fukuoka」福岡縣住宿補助 ¥3,000/晚",
+        region: "fukuoka",
+        regionLabel: "福岡九州",
+        category: "stay",
+        categoryLabel: "住宿・攻略",
+        area: "福岡市及北九州市以外（太宰府・糸島・柳川等）",
+        summary: "2026/7/7–2027/2/28 經 Agoda / Trip.com / Expedia 預訂指定地區住宿，每人每晚減 ¥3,000（名額有限）。",
+        source: "IG am730hk",
+        url: "https://www.instagram.com/p/DakENZEn-KT/?igsh=MTI4dGticDM0ODA4Yw==",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Dazaifu+Fukuoka",
+        japanXY: [165, 315],
+        tokyoXY: null,
+        defaultVote: 0
+      },
+      {
+        id: "hamatarou",
+        title: "牡蠣小屋 浜太郎（生蠔・蟹放題）",
+        region: "fukuoka",
+        regionLabel: "福岡九州",
+        category: "food",
+        categoryLabel: "美食",
+        area: "福岡縣北九州市小倉南區",
+        summary: "九州知名牡蠣小屋，生蠔、蟹、海鮮肉類放題，大人 ¥11,000、中學生 ¥3,850、小學生以下免費（#PR）。",
+        source: "IG @japan.no.1",
+        url: "https://www.instagram.com/reel/DUVBundgSE_/?igsh=MTdvcWlpN28yNWkzag==",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=%E7%89%A1%E8%A0%A3%E5%B0%8F%E5%B1%8B+%E6%B5%9C%E5%A4%AA%E9%83%8E+%E5%8C%97%E4%B9%9D%E5%B7%9E%E5%B8%82",
+        japanXY: [185, 300],
+        tokyoXY: null,
+        defaultVote: 0
+      },
+      {
+        id: "expo_flea",
+        title: "大阪萬博紀念公園跳蚤市場",
+        region: "kansai",
+        regionLabel: "大阪・名古屋",
+        category: "spot",
+        categoryLabel: "景點・逛街",
+        area: "大阪吹田市（太陽之塔旁）",
+        summary: "大型跳蚤市場（古著、舊相機、黑膠、古董餐具、玩具雜貨），建議早去尋寶並帶足夠日圓現金。",
+        source: "FB Tsai Chia Hsien",
+        url: "https://www.facebook.com/share/v/193YgBxiwU/?mibextid=wwXIfr",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Expo+70+Commemorative+Park+Osaka",
+        japanXY: [305, 285],
+        tokyoXY: null,
+        defaultVote: 0
+      },
+      {
+        id: "teppanyaki",
+        title: "高級鐵板燒攻略（大阪・名古屋推薦店）",
+        region: "kansai",
+        regionLabel: "大阪・名古屋",
+        category: "food",
+        categoryLabel: "美食",
+        area: "大阪心齋橋 / 名古屋站",
+        summary: "介紹日本高級鐵板燒（約 ¥2–3 萬），推薦大阪「oh！MY STEAK」（A5 神戶牛）及名古屋平價店「GYUNTA」。",
+        source: "SAVOR JAPAN",
+        url: "https://tw.savorjapan.com/contents/discover-oishii-japan/exploring-the-high-class-japanese-cuisine-of-teppanyaki",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=oh+MY+STEAK+Shinsaibashi+Osaka",
+        japanXY: [340, 275],
+        tokyoXY: null,
+        defaultVote: 0
+      },
+      {
+        id: "lawson_pudding",
+        title: "LAWSON Jersey 牛乳布丁＋宮城士多啤梨",
+        region: "gear",
+        regionLabel: "超商・其他",
+        category: "food",
+        categoryLabel: "美食",
+        area: "全日本 LAWSON（影片標註北海道）",
+        summary: "喺 LAWSON 買「OHAYO ジャージー牛乳プリン」配甜度高嘅宮城縣士多啤梨點住食。",
+        source: "IG @vg_deerman",
+        url: "https://www.instagram.com/reel/DgWKVxXTRLT/?cnvx=MWwxbnNkazE3cmM5dg==",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=LAWSON+Japan",
+        japanXY: [500, 105],
+        tokyoXY: null,
+        defaultVote: 0
+      },
+      {
+        id: "hk_sheraton",
+        title: "（非日本）香港東涌喜來登「嶼坊」蟹自助餐",
+        region: "other",
+        regionLabel: "非日本/待查",
+        category: "other",
+        categoryLabel: "待確認 / 非日本",
+        area: "香港東涌世茂喜來登酒店 1 樓",
+        summary: "注意：呢間係香港酒店餐廳（深海蟹逅盛宴自助餐），唔係日本景點，可能團友誤傳。",
+        source: "IG @foodie_funi",
+        url: "https://www.instagram.com/reel/Dd8Zj2EP3JG/?stkn=MWZoenc3Zzc2NzczNw==",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Sheraton+Hong+Kong+Tung+Chung",
+        japanXY: [580, 370],
+        tokyoXY: null,
+        defaultVote: 0
+      },
+      {
+        id: "fb_private",
+        title: "（需登入）Facebook 社團貼文",
+        region: "other",
+        regionLabel: "非日本/待查",
+        category: "other",
+        categoryLabel: "待確認 / 非日本",
+        area: "私人社團貼文（未能讀取）",
+        summary: "連結指向需登入先睇到嘅 FB 社團貼文，要請分享嗰位團友截圖或複製內容出嚟。",
+        source: "Facebook Group",
+        url: "https://www.facebook.com/share/p/199toKVPsV/?mibextid=wwXIfr",
+        mapUrl: "https://www.facebook.com/share/p/199toKVPsV/?mibextid=wwXIfr",
+        japanXY: [580, 395],
+        tokyoXY: null,
+        defaultVote: 0
+      }
+    ];
+
+    const REGIONS = [
+      { id: "all", label: "全部 (20)" },
+      { id: "tokyo", label: "東京・近郊 (9)" },
+      { id: "nagano", label: "長野白馬 (1)" },
+      { id: "kansai", label: "大阪・名古屋 (2)" },
+      { id: "fukuoka", label: "福岡九州 (2)" },
+      { id: "gear", label: "雪具・穿搭・超商 (4)" },
+      { id: "other", label: "非日本/待查 (2)" }
+    ];
+
+    const CAT_COLORS = {
+      food: "var(--chart-1)",
+      spot: "var(--chart-2)",
+      ski: "var(--chart-3)",
+      stay: "var(--chart-4)",
+      other: "var(--chart-5)"
+    };
+
+    const STORAGE_KEY = "japan_trip_votes_v1";
+    const CUSTOM_SPOTS_KEY = "japan_trip_custom_spots_v1";
+    let customSpots = [];
+    try {
+      const savedCustom = localStorage.getItem(CUSTOM_SPOTS_KEY);
+      customSpots = savedCustom ? JSON.parse(savedCustom) : [];
+    } catch (e) {
+      customSpots = [];
+    }
+    function getAllSpots() {
+      return [...SPOTS, ...customSpots];
+    }
+    function saveCustomSpots() {
+      try { localStorage.setItem(CUSTOM_SPOTS_KEY, JSON.stringify(customSpots)); } catch (e) {}
+    }
+
+    let votes = {};
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      votes = saved ? JSON.parse(saved) : {};
+    } catch (e) {
+      votes = {};
+    }
+    if (Object.keys(votes).length === 0) {
+      SPOTS.forEach(s => { if (s.defaultVote) votes[s.id] = s.defaultVote; });
+    }
+
+    let currentRegion = "all";
+    let mapMode = "japan";
+    let selectedId = "age3";
+    let onlyVoted = false;
+
+    function saveVotes() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(votes)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+    }
+
+    function getFilteredSpots() {
+      return getAllSpots().filter(s => {
+        if (currentRegion !== "all" && s.region !== currentRegion) return false;
+        if (onlyVoted && !(votes[s.id] > 0)) return false;
+        return true;
+      });
+    }
+
+    function renderRegionTabs() {
+      const all = getAllSpots();
+      const container = document.getElementById("regionTabs");
+      container.innerHTML = "";
+      REGIONS.forEach(r => {
+        const count = r.id === "all" ? all.length : all.filter(s => s.region === r.id).length;
+        const active = r.id === currentRegion;
+        const btn = document.createElement("button");
+        btn.textContent = `${r.label.replace(/\s*\(\d+\)/, "")} (${count})`;
+        btn.className = active
+          ? "px-3 py-1.5 rounded-lg text-xs bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer transition"
+          : "px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer transition";
+        btn.onclick = () => {
+          currentRegion = r.id;
+          if (r.id === "tokyo") mapMode = "tokyo";
+          else if (r.id !== "all") mapMode = "japan";
+          renderAll();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderMap() {
+      const svg = document.getElementById("mapSvg");
+      const btnJ = document.getElementById("mapModeJapan");
+      const btnT = document.getElementById("mapModeTokyo");
+
+      btnJ.className = mapMode === "japan"
+        ? "px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer"
+        : "px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer";
+      btnT.className = mapMode === "tokyo"
+        ? "px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer"
+        : "px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer";
+
+      let bgSvg = "";
+      if (mapMode === "japan") {
+        bgSvg = `
+          <g opacity="0.22" fill="var(--muted-foreground)" stroke="var(--border)" stroke-width="1.5">
+            <path d="M465,45 L535,35 L560,75 L525,115 L475,120 L455,95 Z" />
+            <path d="M465,135 L495,155 L485,220 L460,265 L405,260 L365,280 L315,290 L255,285 L220,275 L255,255 L320,245 L380,205 L435,175 Z" />
+            <path d="M250,295 L305,295 L295,325 L245,320 Z" />
+            <path d="M160,295 L205,295 L210,355 L165,365 L145,325 Z" />
+          </g>
+          <g fill="var(--muted-foreground)" font-size="12">
+            <text x="485" y="82">北海道</text>
+            <text x="372" y="198">長野・白馬</text>
+            <text x="435" y="275">東京</text>
+            <text x="325" y="305">名古屋・大阪</text>
+            <text x="155" y="382">福岡・九州</text>
+          </g>
+          <rect x="520" y="345" width="110" height="65" rx="8" fill="var(--card)" stroke="var(--border)" opacity="0.85" />
+          <text x="530" y="362" font-size="11" fill="var(--muted-foreground)">其他 / 待查</text>
+        `;
+      } else {
+        bgSvg = `
+          <g stroke="var(--border)" stroke-width="2" fill="none" opacity="0.6">
+            <ellipse cx="320" cy="215" rx="135" ry="95" stroke-dasharray="5,4" />
+            <path d="M55,220 L215,215 L345,195 L375,245" />
+            <path d="M455,80 Q465,180 430,330" stroke="var(--chart-2)" stroke-width="4" opacity="0.25" />
+          </g>
+          <g fill="var(--muted-foreground)" font-size="12">
+            <text x="65" y="200">三鷹・吉祥寺</text>
+            <text x="200" y="242">新宿</text>
+            <text x="315" y="178">御茶之水</text>
+            <text x="425" y="128">淺草</text>
+            <text x="370" y="240">銀座</text>
+            <text x="330" y="308">新橋</text>
+            <text x="395" y="302">築地</text>
+            <text x="490" y="205">江東區大島</text>
+          </g>
+        `;
+      }
+
+      const visibleSpots = getFilteredSpots().filter(s => mapMode === "japan" ? true : s.tokyoXY !== null);
+      let pinsSvg = "";
+      visibleSpots.forEach(s => {
+        const coords = mapMode === "japan" ? s.japanXY : s.tokyoXY;
+        if (!coords) return;
+        const [x, y] = coords;
+        const isSelected = s.id === selectedId;
+        const voteCount = votes[s.id] || 0;
+        const color = CAT_COLORS[s.category] || "var(--primary)";
+        const r = isSelected ? 12 : (voteCount > 0 ? 10 : 8);
+
+        pinsSvg += `
+          <g class="cursor-pointer" data-id="${s.id}" onclick="selectSpot('${s.id}')">
+            ${isSelected ? `<circle cx="${x}" cy="${y}" r="18" fill="${color}" opacity="0.25" />` : ""}
+            <circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="var(--background)" stroke-width="2" />
+            ${voteCount > 0 ? `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" fill="#ffffff">${voteCount}</text>` : ""}
+          </g>
+        `;
+      });
+
+      svg.innerHTML = bgSvg + pinsSvg;
+    }
+
+    function renderDetail() {
+      const panel = document.getElementById("detailPanel");
+      const all = getAllSpots();
+      const s = all.find(x => x.id === selectedId) || all[0];
+      const v = votes[s.id] || 0;
+      const color = CAT_COLORS[s.category] || "var(--primary)";
+
+      panel.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="px-2 py-0.5 rounded-full text-[var(--primary-foreground)]" style="background:${color}">${s.categoryLabel}</span>
+              <span class="px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">${s.regionLabel}</span>
+              ${s.isCustom ? `<button onclick="deleteCustomSpot('${s.id}')" class="px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)] hover:opacity-80 cursor-pointer">刪除自訂</button>` : ""}
+            </div>
+            <div class="text-base text-[var(--foreground)] pt-1">${s.title}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">位置：${s.area}</div>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${s.summary}</p>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeVote('${s.id}', -1)" class="px-2.5 py-1 rounded-md border border-[var(--border)] text-xs hover:opacity-80 cursor-pointer">-1</button>
+            <span class="text-xs px-2 tabular-nums">目前票數：${v}</span>
+            <button onclick="changeVote('${s.id}', 1)" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs hover:opacity-90 cursor-pointer">想去 +1</button>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <a href="${s.mapUrl}" target="_blank" rel="noopener" class="text-[var(--link)] underline">Google Maps</a>
+            <a href="${s.url}" target="_blank" rel="noopener" class="text-[var(--link)] underline">原帖 (${s.source})</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLeaderboard() {
+      const el = document.getElementById("leaderboard");
+      const countEl = document.getElementById("shortlistCount");
+      const ranked = getAllSpots()
+        .filter(s => (votes[s.id] || 0) > 0)
+        .sort((a, b) => (votes[b.id] || 0) - (votes[a.id] || 0));
+
+      countEl.textContent = `已揀 ${ranked.length} 項`;
+      if (ranked.length === 0) {
+        el.innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">未有任何項目有票，撳「想去 +1」開始投票啦！</div>`;
+        return;
+      }
+      el.innerHTML = ranked.slice(0, 6).map((s, i) => `
+        <div onclick="selectSpot('${s.id}')" class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[var(--background)] border border-[var(--card-border)] cursor-pointer hover:opacity-90">
+          <div class="truncate text-xs text-[var(--foreground)]">${i + 1}. ${s.title}</div>
+          <span class="shrink-0 px-2 py-0.5 rounded-full text-xs bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">${votes[s.id]} 票</span>
+        </div>
+      `).join("");
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("cardsGrid");
+      const list = getFilteredSpots();
+      document.getElementById("statsSummary").textContent = `顯示 ${list.length} / ${getAllSpots().length} 項`;
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-[var(--muted-foreground)] py-6 text-center">呢個分類暫時未有已投票項目。</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(s => {
+        const v = votes[s.id] || 0;
+        const isSelected = s.id === selectedId;
+        const color = CAT_COLORS[s.category] || "var(--primary)";
+        return `
+          <article onclick="selectSpot('${s.id}')" class="bg-[var(--card)] border ${isSelected ? 'border-[var(--primary)]' : 'border-[var(--border)]'} rounded-xl p-3.5 flex flex-col justify-between gap-3 cursor-pointer transition hover:opacity-95">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full inline-block" style="background:${color}"></span>
+                  <span class="text-[var(--muted-foreground)]">${s.regionLabel} · ${s.categoryLabel}</span>
+                </div>
+                ${v > 0 ? `<span class="px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">${v} 票</span>` : ""}
+              </div>
+              <div class="text-sm text-[var(--foreground)]">${s.title}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${s.area}</div>
+              <p class="text-xs text-[var(--foreground)] opacity-85 line-clamp-2">${s.summary}</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] text-xs" onclick="event.stopPropagation()">
+              <div class="flex items-center gap-1">
+                <button onclick="changeVote('${s.id}', -1)" class="px-2 py-1 rounded border border-[var(--border)] hover:opacity-80 cursor-pointer">-1</button>
+                <button onclick="changeVote('${s.id}', 1)" class="px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">想去 +1</button>
+              </div>
+              <a href="${s.mapUrl}" target="_blank" rel="noopener" class="text-[var(--link)] underline">地圖</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.selectSpot = function(id) {
+      selectedId = id;
+      const s = getAllSpots().find(x => x.id === id);
+      if (s && s.tokyoXY === null && mapMode === "tokyo") {
+        mapMode = "japan";
+      }
+      renderAll();
+    };
+
+    window.deleteCustomSpot = function(id) {
+      customSpots = customSpots.filter(s => s.id !== id);
+      delete votes[id];
+      saveCustomSpots();
+      saveVotes();
+      if (selectedId === id) selectedId = "age3";
+      renderAll();
+      showToast("已刪除自訂地點");
+    };
+
+    const addSection = document.getElementById("addSpotSection");
+    document.getElementById("toggleAddFormBtn").onclick = () => addSection.classList.toggle("hidden");
+    document.getElementById("closeAddFormBtn").onclick = () => addSection.classList.add("hidden");
+
+    const REGION_COORDS = {
+      tokyo: { japan: [444, 248], tokyo: [300, 220], label: "東京" },
+      nagano: { japan: [392, 215], tokyo: null, label: "長野白馬" },
+      kansai: { japan: [315, 280], tokyo: null, label: "大阪・名古屋" },
+      fukuoka: { japan: [175, 310], tokyo: null, label: "福岡九州" },
+      gear: { japan: [475, 210], tokyo: null, label: "裝備攻略" },
+      other: { japan: [560, 380], tokyo: null, label: "其他 / 待查" }
+    };
+    const CAT_LABELS = {
+      food: "美食",
+      spot: "景點・逛街",
+      ski: "滑雪・雪具",
+      stay: "住宿・攻略",
+      other: "待確認 / 其他"
+    };
+
+    document.getElementById("addSpotForm").onsubmit = (e) => {
+      e.preventDefault();
+      const title = document.getElementById("newTitle").value.trim();
+      if (!title) return;
+      const region = document.getElementById("newRegion").value;
+      const category = document.getElementById("newCategory").value;
+      const area = document.getElementById("newArea").value.trim() || "待補充";
+      const rawUrl = document.getElementById("newUrl").value.trim();
+      const summary = document.getElementById("newSummary").value.trim() || "團友新增想去項目";
+      const mapUrl = rawUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(title + " Japan")}`;
+      const base = REGION_COORDS[region] || REGION_COORDS.tokyo;
+      const jitter = () => Math.round((Math.random() - 0.5) * 24);
+      const id = "custom_" + Date.now();
+      const newSpot = {
+        id,
+        title,
+        region,
+        regionLabel: base.label,
+        category,
+        categoryLabel: CAT_LABELS[category] || "其他",
+        area,
+        summary,
+        source: "團友新增",
+        url: mapUrl,
+        mapUrl,
+        japanXY: [base.japan[0] + jitter(), base.japan[1] + jitter()],
+        tokyoXY: base.tokyo ? [base.tokyo[0] + jitter(), base.tokyo[1] + jitter()] : null,
+        isCustom: true
+      };
+      customSpots.push(newSpot);
+      votes[id] = 1;
+      saveCustomSpots();
+      saveVotes();
+      selectedId = id;
+      e.target.reset();
+      addSection.classList.add("hidden");
+      renderAll();
+      showToast(`已新增「${title}」！`);
+    };
+
+    window.changeVote = function(id, delta) {
+      const next = Math.max(0, (votes[id] || 0) + delta);
+      votes[id] = next;
+      saveVotes();
+      renderAll();
+    };
+
+    document.getElementById("mapModeJapan").onclick = () => { mapMode = "japan"; renderMap(); };
+    document.getElementById("mapModeTokyo").onclick = () => { mapMode = "tokyo"; renderMap(); };
+    document.getElementById("onlyVotedToggle").onchange = (e) => { onlyVoted = e.target.checked; renderAll(); };
+
+    document.getElementById("resetVotesBtn").onclick = () => {
+      votes = {};
+      saveVotes();
+      renderAll();
+      showToast("已重設所有投票");
+    };
+
+    document.getElementById("copyPollBtn").onclick = () => {
+      const groups = [
+        { key: "tokyo", title: "【東京美食 & 逛街】" },
+        { key: "nagano", title: "【長野白馬滑雪】" },
+        { key: "kansai", title: "【大阪・名古屋】" },
+        { key: "fukuoka", title: "【福岡九州】" },
+        { key: "gear", title: "【雪具・穿搭・超商】" }
+      ];
+      let lines = ["日本之旅想去邊度？大家接龍留名投票（可揀多過一個）：", ""];
+      let n = 1;
+      const all = getAllSpots();
+      groups.forEach(g => {
+        const items = all.filter(s => s.region === g.key);
+        if (!items.length) return;
+        lines.push(g.title);
+        items.forEach(s => {
+          const v = votes[s.id] || 0;
+          const vStr = v > 0 ? `（目前 ${v} 票）` : "";
+          lines.push(`${n}. ${s.title}${vStr} - ${s.area}`);
+          n++;
+        });
+        lines.push("");
+      });
+      lines.push("請回覆編號 + 你個名（例如：1, 7, 10 - 小明）");
+      const text = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("已複製 WhatsApp 投票清單！"));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("已複製 WhatsApp 投票清單！");
+      }
+    };
+
+    function renderAll() {
+      renderRegionTabs();
+      renderMap();
+      renderDetail();
+      renderLeaderboard();
+      renderCards();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
